@@ -21,11 +21,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.MilitaryTech
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +52,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.google.firebase.firestore.bundle.BundleReader
 
 // Perfil: foto y nombre del usuario, nivel, puntos, racha global, medallas,
 // hábitos archivados y cerrar sesión
@@ -202,6 +208,33 @@ fun PerfilScreen(
             }
             ////////////////////////
 
+            ////////////////// Interfaz: personalizar (ordenar, diario, tema)
+            item {
+                Text("Personalizar", style = MaterialTheme.typography.headlineMedium)
+                Spacer(Modifier.height(8.dp))
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .sombraSuave(RoundedCornerShape(24.dp))
+                ) {
+                    Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                        FilaAjuste(Icons.Outlined.SwapVert, "Ordenar hábitos", "Elige cuáles ves primero") {
+                            navController.navigate("ordenar")
+                        }
+                        FilaAjuste(Icons.Outlined.EditNote, "Mi diario", "Tus notas al cerrar cada día") {
+                            navController.navigate("diario")
+                        }
+                        FilaAjuste(Icons.Outlined.Palette, "Tema y colores", "Modo claro u oscuro y color principal") {
+                            navController.navigate("ajustes")
+                        }
+                    }
+                }
+                Spacer(Modifier.height(20.dp))
+            }
+            ////////////////////////
+
             ////////////////// Interfaz: hábitos archivados
             item {
                 Text("Hábitos archivados", style = MaterialTheme.typography.headlineMedium)
@@ -266,6 +299,34 @@ fun PerfilScreen(
                     icono = Icons.AutoMirrored.Outlined.Logout
                 )
             }
+            /*
+            item {
+                BotonSecundario(
+                    texto = "Soporte",
+                    onClick = { navController.navigate("examen") },
+                    icono = Icons.AutoMirrored.Outlined.Logout
+                )
+            }
+
+            item {
+                BotonSecundario(
+                    texto = "VENTANA EJERCICIO",
+                    onClick = {navController.navigate("ejercicio")},
+                    icono = Icons.AutoMirrored.Outlined.Logout
+                )
+            }
+
+            item {
+
+                Button(onClick = {navController.navigate("DetalleHabito")}) {
+                    Text("Detalle Habito")
+                }
+                Button(onClick = {navController.navigate("Saludo")}) {
+                    Text("Ir a Saludo")
+                }
+
+            }
+ */
             ////////////////////////
         }
     }
@@ -317,6 +378,37 @@ fun PerfilScreen(
         )
     }
     ////////////////////////
+}
+
+// Fila tocable de la sección "Personalizar"
+@Composable
+private fun FilaAjuste(icono: ImageVector, titulo: String, detalle: String, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icono, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(titulo, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    detalle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Icon(
+                Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
 }
 
 // Tarjeta pequeña con un número del usuario (racha o medallas)

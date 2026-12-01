@@ -8,11 +8,14 @@ import com.example.proyecto_seguimiento_habitos.componentes.DialogoMedallaNueva
 import android.Manifest
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -21,6 +24,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.proyecto_seguimiento_habitos.ui.theme.Proyecto_Seguimiento_HabitosTheme
+import com.example.proyecto_seguimiento_habitos.ui.theme.usarModoOscuro
 
 // Actividad principal: aplica el tema y muestra la navegación
 class MainActivity : ComponentActivity() {
@@ -28,8 +32,20 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            Proyecto_Seguimiento_HabitosTheme {
-                AppNavigation()
+            // Tema y color elegidos por el usuario (se guardan en el teléfono)
+            val ajustesViewModel: AjustesViewModel = viewModel()
+            val oscuro = usarModoOscuro(ajustesViewModel.tema)
+
+            // Íconos de la barra de estado: claros en modo oscuro y oscuros en modo claro
+            LaunchedEffect(oscuro) {
+                val transparente = android.graphics.Color.TRANSPARENT
+                val estilo = if (oscuro) SystemBarStyle.dark(transparente)
+                else SystemBarStyle.light(transparente, transparente)
+                enableEdgeToEdge(statusBarStyle = estilo, navigationBarStyle = estilo)
+            }
+
+            Proyecto_Seguimiento_HabitosTheme(tema = ajustesViewModel.tema, acento = ajustesViewModel.acento) {
+                AppNavigation(ajustesViewModel)
             }
         }
     }
@@ -37,7 +53,7 @@ class MainActivity : ComponentActivity() {
 
 // Navegación: una ruta (texto) por cada pantalla
 @Composable
-fun AppNavigation() {
+fun AppNavigation(ajustesViewModel: AjustesViewModel) {
     val navController = rememberNavController()
 
     // ViewModels compartidos por todas las pantallas
@@ -94,12 +110,28 @@ fun AppNavigation() {
             RegisterScreen(navController, authViewModel)
         }
 
+        composable("recuperar-password") {
+            RecuperarPasswordScreen(navController, authViewModel)
+        }
+
         composable("inicio") {
             DashboardScreen(navController, authViewModel, habitosViewModel)
         }
 
         composable("perfil") {
             PerfilScreen(navController, authViewModel, habitosViewModel)
+        }
+
+        composable("ordenar") {
+            OrdenarHabitosScreen(navController, habitosViewModel)
+        }
+
+        composable("diario") {
+            DiarioScreen(navController, habitosViewModel)
+        }
+
+        composable("ajustes") {
+            AjustesScreen(navController, ajustesViewModel)
         }
 
         composable("crear") {

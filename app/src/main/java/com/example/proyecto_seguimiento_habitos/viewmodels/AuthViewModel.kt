@@ -152,6 +152,33 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
             }
     }
 
+    ////////////////// Recuperar contraseña
+
+    // Pide a Firebase que mande un correo con el enlace para crear una contraseña nueva.
+    // Por seguridad, la app responde lo mismo exista o no el correo (así nadie puede
+    // averiguar qué correos están registrados). Solo avisa si no hay internet.
+    // onListo(true) = mostrar "revisa tu correo"; onListo(false) = hubo un problema de red.
+    fun recuperarPassword(correoIngresado: String, onListo: (Boolean) -> Unit) {
+        cargando = true
+        error = null
+        auth.setLanguageCode("es")   // el correo llega en español
+        auth.sendPasswordResetEmail(correoIngresado.trim())
+            .addOnSuccessListener {
+                cargando = false
+                onListo(true)
+            }
+            .addOnFailureListener { e ->
+                cargando = false
+                if (e is FirebaseNetworkException) {
+                    error = "Sin conexión a internet. Revisa tu red."
+                    onListo(false)
+                } else {
+                    // Correo no registrado u otro error: se responde igual que si hubiera salido bien
+                    onListo(true)
+                }
+            }
+    }
+
     // Suma un intento fallido; al llegar al máximo, bloquea
     private fun sumarIntentoFallido() {
         val intentos = prefs.getInt("intentos_fallidos", 0) + 1

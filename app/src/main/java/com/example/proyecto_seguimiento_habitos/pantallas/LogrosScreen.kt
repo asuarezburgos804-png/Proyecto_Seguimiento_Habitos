@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -101,7 +102,7 @@ fun LogrosScreen(
                 TarjetaMedalla(
                     medalla = medalla,
                     conseguida = true,
-                    progreso = progresoDe(medalla, resumen)
+                    progreso = progresoDe(medalla, resumen),
                 )
             }
             ////////////////////////
@@ -117,7 +118,7 @@ fun LogrosScreen(
                     TarjetaMedalla(
                         medalla = medalla,
                         conseguida = false,
-                        progreso = progresoDe(medalla, resumen)
+                        progreso = progresoDe(medalla, resumen),
                     )
                 }
             }

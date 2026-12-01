@@ -37,9 +37,11 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Percent
 import androidx.compose.material.icons.outlined.TaskAlt
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -116,7 +118,18 @@ fun CalendarioScreen(
                         textAlign = TextAlign.Center,
                         modifier = Modifier.weight(1f)
                     )
-                    Spacer(Modifier.width(48.dp))
+                    if (habito != null) {
+                        IconButton(onClick = { navController.navigate("editar/${habito.id}") }) {
+                            Icon(
+                                Icons.Outlined.Edit,
+                                contentDescription = "Editar hábito",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    } else {
+                        Spacer(Modifier.width(48.dp))
+                    }
+
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
             }

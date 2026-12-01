@@ -70,7 +70,7 @@ class PantallasTest {
                     composable("calendario/{id}") { ruta ->
                         CalendarioScreen(navController, habitosViewModel, ruta.arguments?.getString("id"))
                     }
-                    composable("logros") { LogrosScreen() }
+                    composable("logros") { LogrosScreen(navController, authViewModel, habitosViewModel) }
                 }
             }
         }

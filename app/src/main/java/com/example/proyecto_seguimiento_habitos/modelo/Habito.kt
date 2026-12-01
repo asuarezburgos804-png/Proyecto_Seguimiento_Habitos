@@ -19,8 +19,23 @@ data class Habito(
     val completadoEn: Map<String, Date> = emptyMap(), // fecha -> hora exacta en que se marcó
     val archivado: Boolean = false,                  // oculto, pero conserva su historial
     val fechaCreacion: Date? = null,                 // cuándo se creó el hábito
-    val nota: String = ""
+    val nota: String = "",
+    val orden: Int = -1                              // posición elegida por el usuario (-1 = sin ordenar)
 )
+
+// Ordena los hábitos como los dejó el usuario.
+// Los que todavía no tienen posición (-1, ej. recién creados) van al final, por fecha de creación.
+fun ordenados(habitos: List<Habito>): List<Habito> {
+    return habitos.sortedBy { if (it.orden < 0) Int.MAX_VALUE else it.orden }
+}
+
+// Mueve un elemento de una posición a otra dentro de la lista (para arrastrar y soltar)
+fun <T> mover(lista: List<T>, desde: Int, hasta: Int): List<T> {
+    val nueva = lista.toMutableList()
+    val elemento = nueva.removeAt(desde)
+    nueva.add(hasta, elemento)
+    return nueva
+}
 
 // Categorías que se pueden elegir
 object Categorias {

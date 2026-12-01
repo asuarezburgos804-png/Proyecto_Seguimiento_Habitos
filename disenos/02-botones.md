@@ -1,162 +1,196 @@
-# Botones
+# Botones (para copiar)
 
-## 1. Botón principal (píldora verde)
+Copia el bloque y cambia solo lo que dice `// ← tuyo`. Los colores, formas y tamaños
+ya tienen el estilo de la app.
 
-```
-╭──────────────────────────────────────╮
-│        Iniciar sesión   →            │   verde, texto blanco, alto 56 dp
-╰──────────────────────────────────────╯
-```
+---
 
-Se usa en: Iniciar sesión, Crear cuenta, Guardar hábito.
-Si `cargando = true` muestra una ruedita en vez del texto.
+## Imports
 
 ```kotlin
-@Composable
-fun BotonPrincipal(
-    texto: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    habilitado: Boolean = true,
-    cargando: Boolean = false,
-    iconoInicio: ImageVector? = null,
-    iconoFinal: ImageVector? = Icons.AutoMirrored.Filled.ArrowForward
-) {
-    val forma = RoundedCornerShape(50)          // 50 % = bordes totalmente redondos
-    Button(
-        onClick = onClick,
-        enabled = habilitado && !cargando,
-        shape = forma,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
-        ),
-        modifier = modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .sombraSuave(forma)
-    ) {
-        if (cargando) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(22.dp),
-                strokeWidth = 2.dp,
-                color = MaterialTheme.colorScheme.onPrimary
-            )
-        } else {
-            if (iconoInicio != null) {
-                Icon(iconoInicio, contentDescription = null, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
-            }
-            Text(texto, style = MaterialTheme.typography.labelLarge)
-            if (iconoFinal != null) {
-                Spacer(Modifier.width(8.dp))
-                Icon(iconoFinal, contentDescription = null, modifier = Modifier.size(18.dp))
-            }
-        }
-    }
-}
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.*
+import androidx.compose.material.icons.automirrored.outlined.*
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.example.proyecto_seguimiento_habitos.componentes.*
 ```
 
-Ejemplos de uso:
+---
+
+## 1. Botón principal (píldora verde, el que más resalta)
+
+**Con la pieza de la app:**
 
 ```kotlin
-BotonPrincipal(texto = "Iniciar sesión", onClick = { iniciarSesion() })
-
 BotonPrincipal(
-    texto = "Guardar hábito",
-    onClick = { guardar() },
-    cargando = guardando,
-    iconoInicio = Icons.Outlined.Save,
+    texto = "",          // ← tu texto
+    onClick = { }        // ← tu acción
+)
+```
+
+**Con ícono al inicio y sin flecha al final:**
+
+```kotlin
+BotonPrincipal(
+    texto = "",                         // ← tu texto
+    onClick = { },                      // ← tu acción
+    iconoInicio = Icons.Outlined.Save,  // ← tu ícono
     iconoFinal = null
 )
 ```
 
-## 2. Botón secundario (píldora con borde verde)
-
-```
-╭──────────────────────────────────────╮
-│  ⎋  Cerrar sesión                    │   fondo transparente, borde verde de 2 dp
-╰──────────────────────────────────────╯
-```
-
-Se usa en: "Crear una cuenta" (login) y "Cerrar sesión" (perfil).
+**A mano** (por si quieres cambiarle algo):
 
 ```kotlin
-@Composable
-fun BotonSecundario(
-    texto: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    habilitado: Boolean = true,
-    color: Color = MaterialTheme.colorScheme.primary,
-    icono: ImageVector? = null
+Button(
+    onClick = { },   // ← tu acción
+    shape = RoundedCornerShape(50),
+    colors = ButtonDefaults.buttonColors(
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary
+    ),
+    modifier = Modifier
+        .fillMaxWidth()
+        .height(56.dp)
+        .sombraSuave(RoundedCornerShape(50))
 ) {
-    OutlinedButton(
-        onClick = onClick,
-        enabled = habilitado,
-        shape = RoundedCornerShape(50),
-        border = BorderStroke(2.dp, color),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = color),
-        modifier = modifier
-            .fillMaxWidth()
-            .height(52.dp)
-    ) {
-        if (icono != null) {
-            Icon(icono, contentDescription = null, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(8.dp))
-        }
-        Text(texto, style = MaterialTheme.typography.labelLarge)
-    }
+    Text("", style = MaterialTheme.typography.labelLarge)   // ← tu texto
+    Spacer(Modifier.width(8.dp))
+    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
 }
 ```
 
-## 3. TextButton (botón solo de texto)
+---
 
-```
-¿Ya tienes una cuenta?  Iniciar sesión      ← "Iniciar sesión" es un TextButton
-```
+## 2. Botón secundario (píldora con borde verde)
 
-Se usa en: "Iniciar sesión" del registro, "Quitar" la hora, "Aceptar"/"Cancelar" de los diálogos.
+**Con la pieza de la app:**
 
 ```kotlin
-TextButton(onClick = { volverAlLogin() }) {
+BotonSecundario(
+    texto = "",      // ← tu texto
+    onClick = { }    // ← tu acción
+)
+```
+
+**Con ícono:**
+
+```kotlin
+BotonSecundario(
+    texto = "",                            // ← tu texto
+    onClick = { },                         // ← tu acción
+    icono = Icons.AutoMirrored.Outlined.Logout   // ← tu ícono
+)
+```
+
+**En rojo** (para borrar o salir):
+
+```kotlin
+BotonSecundario(
+    texto = "",                                   // ← tu texto
+    onClick = { },                                // ← tu acción
+    icono = Icons.Outlined.DeleteOutline,
+    color = MaterialTheme.colorScheme.error
+)
+```
+
+**A mano:**
+
+```kotlin
+OutlinedButton(
+    onClick = { },   // ← tu acción
+    shape = RoundedCornerShape(50),
+    border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
+    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+    modifier = Modifier
+        .fillMaxWidth()
+        .height(52.dp)
+) {
+    Text("", style = MaterialTheme.typography.labelLarge)   // ← tu texto
+}
+```
+
+---
+
+## 3. Botón de solo texto
+
+```kotlin
+TextButton(onClick = { }) {   // ← tu acción
     Text(
-        text = "Iniciar sesión",
+        text = "",            // ← tu texto
         style = MaterialTheme.typography.bodyMedium,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.primary
     )
 }
+```
 
-// En rojo (diálogo de eliminar)
-TextButton(onClick = onConfirmar) {
-    Text("Eliminar", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
+**En rojo:**
+
+```kotlin
+TextButton(onClick = { }) {   // ← tu acción
+    Text(
+        text = "",            // ← tu texto
+        color = MaterialTheme.colorScheme.error,
+        fontWeight = FontWeight.SemiBold
+    )
 }
 ```
 
-## 4. IconButton (botón de solo ícono)
-
-Se usa en: ojo de la contraseña, flecha de volver, cerrar (X), cambiar de mes (‹ ›), los tres puntos.
+**Con ícono:**
 
 ```kotlin
-IconButton(onClick = { passwordVisible = !passwordVisible }) {
+TextButton(onClick = { }) {   // ← tu acción
+    Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))   // ← tu ícono
+    Spacer(Modifier.width(8.dp))
+    Text("")                  // ← tu texto
+}
+```
+
+---
+
+## 4. Botón de solo ícono
+
+```kotlin
+IconButton(onClick = { }) {   // ← tu acción
     Icon(
-        imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-        contentDescription = "Mostrar contraseña",
+        Icons.Outlined.Edit,  // ← tu ícono
+        contentDescription = "",   // ← qué hace, ej. "Editar"
         tint = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }
 ```
 
-## 5. Botón redondo de volver (registro)
+**En verde:**
 
+```kotlin
+IconButton(onClick = { }) {   // ← tu acción
+    Icon(
+        Icons.Filled.ChevronRight,   // ← tu ícono
+        contentDescription = "",
+        tint = MaterialTheme.colorScheme.primary
+    )
+}
 ```
- ( ← )     círculo blanco de 40 dp con borde finito
-```
+
+---
+
+## 5. Botón redondo con ícono (círculo blanco con borde)
 
 ```kotlin
 Surface(
-    onClick = { volverAlLogin() },
+    onClick = { },   // ← tu acción
     shape = CircleShape,
     color = MaterialTheme.colorScheme.surfaceContainerLowest,
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
@@ -164,8 +198,8 @@ Surface(
 ) {
     Box(contentAlignment = Alignment.Center) {
         Icon(
-            Icons.AutoMirrored.Outlined.ArrowBack,
-            contentDescription = "Volver",
+            Icons.AutoMirrored.Outlined.ArrowBack,   // ← tu ícono
+            contentDescription = "",
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp)
         )
@@ -173,54 +207,72 @@ Surface(
 }
 ```
 
-## 6. Círculo de check (marcar un hábito)
+---
 
-```
- ( )   pendiente: círculo vacío con borde gris
- (✓)   completado: círculo verde con check blanco
-```
-
-Área tocable de 48 dp, círculo visible de 32 dp. Vibra al tocar.
-Está en `DashboardScreen.kt`.
+## 6. Dos botones uno al lado del otro (mismo ancho)
 
 ```kotlin
-@Composable
-private fun CirculoCheck(completado: Boolean, nombre: String, onClick: () -> Unit) {
-    val colores = MaterialTheme.colorScheme
-    val haptic = LocalHapticFeedback.current
-    // El color cambia con una pequeña animación
-    val fondo by animateColorAsState(
-        if (completado) colores.primary else Color.Transparent,
-        label = "fondoCheck"
+Row(
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    BotonSecundario(
+        texto = "",        // ← tu texto
+        onClick = { },     // ← tu acción
+        modifier = Modifier.weight(1f)
     )
-    Surface(
-        onClick = {
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            onClick()
-        },
-        shape = CircleShape,
-        color = Color.Transparent,
-        modifier = Modifier.size(48.dp)
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Surface(
-                shape = CircleShape,
-                color = fondo,
-                border = if (completado) null else BorderStroke(2.dp, colores.outlineVariant),
-                modifier = Modifier.size(32.dp)
-            ) {
-                if (completado) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.Filled.Check,
-                            contentDescription = "Desmarcar $nombre",
-                            tint = colores.onPrimary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
-            }
-        }
+    BotonPrincipal(
+        texto = "",        // ← tu texto
+        onClick = { },     // ← tu acción
+        iconoFinal = null,
+        modifier = Modifier.weight(1f)
+    )
+}
+```
+
+---
+
+## 7. Cuadro seleccionable (como "Diario / Días específicos / X por semana")
+
+Cambia `elegido` por tu variable o condición.
+
+```kotlin
+val elegido = false   // ← tu variable, ej. frecuencia == "DIARIO"
+
+Surface(
+    onClick = { },    // ← tu acción
+    shape = RoundedCornerShape(12.dp),
+    color = if (elegido) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.1f)
+            else MaterialTheme.colorScheme.surfaceContainerLowest,
+    contentColor = if (elegido) MaterialTheme.colorScheme.primary
+                   else MaterialTheme.colorScheme.onSurfaceVariant,
+    border = BorderStroke(
+        1.dp,
+        if (elegido) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+    ),
+    modifier = Modifier.heightIn(min = 56.dp)
+) {
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(12.dp)) {
+        Text(
+            text = "",   // ← tu texto
+            style = MaterialTheme.typography.labelMedium,
+            textAlign = TextAlign.Center
+        )
     }
+}
+```
+
+Para poner 3 del mismo ancho, mételos en un `Row(horizontalArrangement = Arrangement.spacedBy(8.dp))`
+y a cada uno ponle `Modifier.weight(1f)` en su `modifier`.
+
+---
+
+## 8. Botón simple de Material (sin estilo de la app)
+
+Para pantallas de práctica rápidas.
+
+```kotlin
+Button(onClick = { }) {   // ← tu acción
+    Text("")              // ← tu texto
 }
 ```

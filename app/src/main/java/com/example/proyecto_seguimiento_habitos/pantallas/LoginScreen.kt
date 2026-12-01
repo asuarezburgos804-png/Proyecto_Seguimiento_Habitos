@@ -30,6 +30,7 @@ import androidx.compose.material.icons.outlined.LockClock
 import androidx.compose.material.icons.outlined.Mail
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
@@ -40,6 +41,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -218,8 +220,29 @@ fun LoginScreen(navController: NavController, authViewModel: AuthViewModel) {
                 )
             }
             ////////////////////////
+
+            ////////////////// Interfaz: ¿olvidaste tu contraseña?
+            TextButton(
+                onClick = {
+                    authViewModel.error = null
+                    navController.navigate("recuperar-password")
+                },
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Text(
+                    text = "¿Olvidaste tu contraseña?",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            ////////////////////////
             Spacer(Modifier.height(16.dp))
 
+            /*Button(onClick = {navController.navigate(Rutas.STOCK)}) {
+                Text("Stock")
+            }
+
+             */
             ////////////////// Interfaz: aviso de bloqueo temporal
             if (bloqueado) {
                 Surface(

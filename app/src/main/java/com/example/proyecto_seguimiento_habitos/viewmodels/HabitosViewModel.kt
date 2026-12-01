@@ -16,14 +16,17 @@ class HabitosViewModel : ViewModel() {
     var habitos by mutableStateOf(listOf<Habito>())   // todos los hábitos del usuario
     var cargando by mutableStateOf(true)              // true mientras llega la primera lista
     var mensaje by mutableStateOf<String?>(null)      // aviso para el snackbar (null = nada)
-    var puntos by mutableStateOf(0)                   // puntos del usuario (el nivel sale de aquí)
-
+    var puntos by mutableStateOf(0)
+    // puntos del usuario (el nivel sale de aquí)
+    var mensajeCompras by mutableStateOf<String?>(null)
+    var notas by mutableStateOf(mapOf<String, String>())   // diario: fecha "yyyy-MM-dd" -> nota
     // Conexiones en tiempo real con Firestore
     private var escucha: ListenerRegistration? = null
     private var escuchaPuntos: ListenerRegistration? = null
+    private var escuchaNotas: ListenerRegistration? = null
 
-    // Hábitos activos y archivados
-    fun activos(): List<Habito> = habitos.filter { !it.archivado }
+    // Hábitos activos (en el orden que eligió el usuario) y archivados
+    fun activos(): List<Habito> = ordenados(habitos.filter { !it.archivado })
     fun archivados(): List<Habito> = habitos.filter { it.archivado }
 
     // Busca un hábito por su id
@@ -45,6 +48,7 @@ class HabitosViewModel : ViewModel() {
                 mensaje = error
             }
         )
+        escuchaNotas = NotasRepository.escucharNotas { lista -> notas = lista }
     }
 
     // Escucha los puntos guardados en la cuenta del usuario
@@ -65,7 +69,10 @@ class HabitosViewModel : ViewModel() {
         escucha = null
         escuchaPuntos?.remove()
         escuchaPuntos = null
+        escuchaNotas?.remove()
+        escuchaNotas = null
         habitos = emptyList()
+        notas = emptyMap()
         puntos = 0
         cargando = true
         mensaje = null
@@ -107,9 +114,21 @@ class HabitosViewModel : ViewModel() {
         mensaje = "\"${habito.nombre}\" se eliminó con su historial."
     }
 
+    // Guarda el orden nuevo de los hábitos (la posición de cada uno en la lista)
+    fun guardarOrden(lista: List<Habito>) {
+        HabitosRepository.guardarOrden(lista.map { it.id }) { error -> mensaje = error }
+        mensaje = "Orden guardado."
+    }
+
+    // Guarda la nota del diario de un día ("" la borra)
+    fun guardarNota(fecha: String, texto: String) {
+        NotasRepository.guardarNota(fecha, texto) { error -> mensaje = error }
+    }
+
     // Se llama cuando se cierra la app
     override fun onCleared() {
         escucha?.remove()
         escuchaPuntos?.remove()
+        escuchaNotas?.remove()
     }
 }

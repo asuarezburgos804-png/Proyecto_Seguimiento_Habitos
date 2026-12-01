@@ -18,11 +18,13 @@ object Recordatorios {
     // Tipos de alarma
     const val RECORDATORIO = "RECORDATORIO"   // a la hora de un hábito
     const val RACHA = "RACHA"                 // aviso de racha en peligro (21:00)
+    const val FRASE = "FRASE"                 // frase motivacional del día (08:00)
 
-    // Número fijo para la alarma de racha (cada alarma necesita su propio número)
+    // Números fijos para las alarmas diarias (cada alarma necesita su propio número)
     private const val CODIGO_RACHA = 1000
+    const val CODIGO_FRASE = 1001
 
-    // Programa una alarma por cada hábito con hora, más la alarma diaria de racha
+    // Programa una alarma por cada hábito con hora, más las alarmas diarias de racha y de frase
     fun programar(context: Context, habitos: List<Habito>) {
         for (habito in habitos) {
             if (!habito.archivado && habito.horario.isNotEmpty()) {
@@ -30,6 +32,7 @@ object Recordatorios {
             }
         }
         programarAlarma(context, RACHA, "", CODIGO_RACHA, HORA_ALERTA_RACHA)
+        programarAlarma(context, FRASE, "", CODIGO_FRASE, HORA_FRASE)
     }
 
     // Número de la alarma de un hábito (sale de su id, siempre el mismo para el mismo hábito)
@@ -66,7 +69,11 @@ object Recordatorios {
 
     // ¿Hay una alarma programada? (lo usan las pruebas)
     fun estaProgramada(context: Context, tipo: String, habitoId: String): Boolean {
-        val codigo = if (tipo == RACHA) CODIGO_RACHA else codigoDe(habitoId)
+        val codigo = when (tipo) {
+            RACHA -> CODIGO_RACHA
+            FRASE -> CODIGO_FRASE
+            else -> codigoDe(habitoId)
+        }
         // FLAG_NO_CREATE: solo la busca, no crea una nueva
         val aviso = crearAviso(context, tipo, habitoId, codigo, PendingIntent.FLAG_NO_CREATE)
         return aviso != null

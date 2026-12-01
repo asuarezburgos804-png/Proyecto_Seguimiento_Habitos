@@ -177,6 +177,17 @@ object HabitosRepository {
             .addOnFailureListener { onError("No se pudo eliminar el hábito.") }
     }
 
+    // Guarda la posición de cada hábito (0, 1, 2...) según el orden de la lista de ids.
+    // Se usa un "batch" para que todos los cambios se guarden juntos de una sola vez.
+    fun guardarOrden(ids: List<String>, onError: (String) -> Unit) {
+        val coleccion = coleccion() ?: return   // sin sesión no hace nada
+        val lote = db.batch()
+        ids.forEachIndexed { posicion, id ->
+            lote.update(coleccion.document(id), "orden", posicion)
+        }
+        lote.commit().addOnFailureListener { onError("No se pudo guardar el orden.") }
+    }
+
     // Convierte un documento de Firestore en un Habito
     @Suppress("UNCHECKED_CAST")
     private fun documentoAHabito(doc: DocumentSnapshot): Habito {
@@ -197,7 +208,8 @@ object HabitosRepository {
             completados = completados,
             completadoEn = completadoEn.mapValues { it.value.toDate() },
             archivado = doc.getBoolean("archivado") ?: false,
-            fechaCreacion = doc.getTimestamp("fechaCreacion")?.toDate()
+            fechaCreacion = doc.getTimestamp("fechaCreacion")?.toDate(),
+            orden = (doc.getLong("orden") ?: -1L).toInt()
         )
     }
 }

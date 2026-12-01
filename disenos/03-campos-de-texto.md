@@ -1,161 +1,232 @@
-# Campos de texto y casillas
+# Campos de texto y casillas (para copiar)
 
-## 1. Campo de texto con ícono
+Copia el bloque y cambia solo lo que dice `// ← tuyo`. El estilo (fondo blanco, esquinas
+de 12, borde verde al escribir) ya está puesto.
 
-```
-Correo electrónico                      ← etiqueta (opcional)
-╭──────────────────────────────────────╮
-│ ✉  tucorreo@ejemplo.com          👁   │  fondo blanco, esquinas de 12 dp
-╰──────────────────────────────────────╯
-Correo no válido                        ← error en rojo (o ayuda en gris)
-```
-
-Se usa en: login, registro y crear hábito. Está en `Componentes.kt`.
+**Lo único que siempre pones tú** es la variable del campo. Va arriba, dentro de tu
+pantalla:
 
 ```kotlin
-@Composable
-fun CampoTexto(
-    valor: String,
-    onValorChange: (String) -> Unit,
-    placeholder: String,
-    icono: ImageVector,
-    modifier: Modifier = Modifier,
-    etiqueta: String? = null,
-    error: String? = null,
-    ayuda: String? = null,
-    habilitado: Boolean = true,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
-    iconoFinal: (@Composable () -> Unit)? = null
-) {
-    val forma = RoundedCornerShape(12.dp)
-    Column(modifier = modifier.fillMaxWidth()) {
-        if (etiqueta != null) {
-            Text(
-                text = etiqueta,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
-            )
-        }
-        OutlinedTextField(
-            value = valor,
-            onValueChange = onValorChange,
-            placeholder = { Text(placeholder, color = MaterialTheme.colorScheme.outline) },
-            leadingIcon = {
-                Icon(icono, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            },
-            trailingIcon = iconoFinal,
-            singleLine = true,
-            enabled = habilitado,
-            isError = error != null,
-            supportingText = when {
-                error != null -> { { Text(error) } }
-                ayuda != null -> { { Text(ayuda) } }
-                else -> null
-            },
-            keyboardOptions = keyboardOptions,
-            visualTransformation = visualTransformation,
-            shape = forma,
-            textStyle = MaterialTheme.typography.bodyLarge,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                errorContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-            ),
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
-}
+var miTexto by rememberSaveable { mutableStateOf("") }   // ← cambia "miTexto" por tu nombre
 ```
 
-Ejemplo (correo):
+---
+
+## Imports
 
 ```kotlin
-var correo by rememberSaveable { mutableStateOf("") }
-var correoError by rememberSaveable { mutableStateOf<String?>(null) }
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
+import com.example.proyecto_seguimiento_habitos.componentes.*
+```
 
+---
+
+## 1. Campo de texto (pieza de la app)
+
+```kotlin
 CampoTexto(
-    valor = correo,
-    onValorChange = {
-        correo = it
-        correoError = null          // al escribir se borra el error
-    },
-    placeholder = "Correo electrónico",
-    icono = Icons.Outlined.Mail,
-    error = correoError,
-    keyboardOptions = KeyboardOptions(
-        keyboardType = KeyboardType.Email,
-        imeAction = ImeAction.Next
-    )
+    valor = "",                  // ← tu variable
+    onValorChange = { },         // ← { tuVariable = it }
+    placeholder = "",            // ← texto gris de ayuda, ej. "Escribe tu nombre"
+    icono = Icons.Outlined.Person   // ← tu ícono
 )
 ```
 
-Ejemplo (contraseña con ojito para mostrar/ocultar):
+---
+
+## 2. Campo con etiqueta, error y ayuda
+
+- **Etiqueta:** texto gris encima del campo.
+- **Error:** texto rojo debajo. Si es `null`, no sale.
+- **Ayuda:** texto gris debajo, solo cuando no hay error.
 
 ```kotlin
 CampoTexto(
-    valor = password,
-    onValorChange = { password = it },
+    valor = "",                  // ← tu variable
+    onValorChange = { },         // ← { tuVariable = it; tuError = null }
+    etiqueta = "",               // ← ej. "Nombre"
+    placeholder = "",            // ← ej. "Escribe tu nombre"
+    icono = Icons.Outlined.Person,  // ← tu ícono
+    error = null,                // ← tu variable de error
+    ayuda = ""                   // ← ej. "Como aparecerá en tu perfil"
+)
+```
+
+---
+
+## 3. Campo de solo números
+
+Abre el teclado de números.
+
+```kotlin
+CampoTexto(
+    valor = "",                  // ← tu variable
+    onValorChange = { },         // ← { tuVariable = it }
+    placeholder = "",            // ← ej. "Precio"
+    icono = Icons.Outlined.Repeat,  // ← tu ícono
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+)
+```
+
+**Otros teclados** (cambia `KeyboardType.Number` por):
+
+```kotlin
+KeyboardType.Email      // con @ a la mano
+KeyboardType.Phone      // de teléfono
+KeyboardType.Decimal    // números con punto
+KeyboardType.Password   // contraseña
+```
+
+---
+
+## 4. Campo de contraseña con ojito
+
+Necesita **una variable más** para saber si se ve o no:
+
+```kotlin
+var verPassword by rememberSaveable { mutableStateOf(false) }
+```
+
+```kotlin
+CampoTexto(
+    valor = "",                  // ← tu variable
+    onValorChange = { },         // ← { tuVariable = it }
     placeholder = "Contraseña",
     icono = Icons.Outlined.Lock,
-    visualTransformation = if (passwordVisible) VisualTransformation.None
-        else PasswordVisualTransformation(),     // muestra ••••••
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+    visualTransformation = if (verPassword) VisualTransformation.None
+                           else PasswordVisualTransformation(),
     iconoFinal = {
-        IconButton(onClick = { passwordVisible = !passwordVisible }) {
+        IconButton(onClick = { verPassword = !verPassword }) {
             Icon(
-                if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                contentDescription = "Mostrar contraseña"
+                imageVector = if (verPassword) Icons.Outlined.VisibilityOff
+                              else Icons.Outlined.Visibility,
+                contentDescription = "Mostrar u ocultar",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
 )
 ```
 
-## 2. Texto de error suelto
+---
 
-Para grupos de opciones que no son un campo (categoría, días, términos).
+## 5. Campo de varias líneas (para notas o comentarios)
+
+`CampoTexto` es de una sola línea, así que este va a mano, con el mismo estilo.
 
 ```kotlin
-@Composable
-fun TextoError(texto: String?) {
-    if (texto == null) return
-    Text(
-        text = texto,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.error,
-        modifier = Modifier.padding(start = 4.dp, top = 4.dp)
-    )
-}
-
-// Uso
-TextoError(categoriaError)
+OutlinedTextField(
+    value = "",                  // ← tu variable
+    onValueChange = { },         // ← { tuVariable = it }
+    placeholder = { Text("", color = MaterialTheme.colorScheme.outline) },   // ← tu texto de ayuda
+    leadingIcon = {
+        Icon(Icons.Outlined.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    },
+    minLines = 3,                // ← cuántas líneas se ven
+    shape = RoundedCornerShape(12.dp),
+    textStyle = MaterialTheme.typography.bodyLarge,
+    colors = OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        focusedBorderColor = MaterialTheme.colorScheme.primary,
+        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
+    ),
+    modifier = Modifier.fillMaxWidth()
+)
 ```
 
-## 3. Casilla con texto (Checkbox en un Row)
+---
 
+## 6. Campo a mano (de una línea, mismo estilo que `CampoTexto`)
+
+Por si quieres cambiarle algo que `CampoTexto` no deja.
+
+```kotlin
+OutlinedTextField(
+    value = "",                  // ← tu variable
+    onValueChange = { },         // ← { tuVariable = it }
+    placeholder = { Text("", color = MaterialTheme.colorScheme.outline) },   // ← tu texto de ayuda
+    leadingIcon = {
+        Icon(Icons.Outlined.Mail, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)   // ← tu ícono
+    },
+    singleLine = true,
+    shape = RoundedCornerShape(12.dp),
+    textStyle = MaterialTheme.typography.bodyLarge,
+    colors = OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        focusedBorderColor = MaterialTheme.colorScheme.primary,
+        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
+    ),
+    modifier = Modifier.fillMaxWidth()
+)
 ```
-[✓]  Mantener sesión iniciada        ← se puede tocar toda la fila
+
+---
+
+## 7. Etiqueta gris encima de un grupo de opciones
+
+```kotlin
+Text(
+    text = "",   // ← ej. "Categoría"
+    style = MaterialTheme.typography.bodyMedium,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    modifier = Modifier.padding(start = 4.dp, bottom = 12.dp)
+)
+```
+
+---
+
+## 8. Texto de error suelto (debajo de un grupo de opciones)
+
+**Con la pieza de la app** (si es `null`, no sale nada):
+
+```kotlin
+TextoError(null)   // ← tu variable de error
+```
+
+---
+
+## 9. Casilla con texto (toda la fila se puede tocar)
+
+Necesita su variable:
+
+```kotlin
+var marcado by rememberSaveable { mutableStateOf(false) }
 ```
 
 ```kotlin
 Row(
     modifier = Modifier
         .fillMaxWidth()
-        .toggleable(                         // toda la fila funciona como la casilla
-            value = mantenerSesion,
+        .toggleable(
+            value = marcado,
             role = Role.Checkbox,
-            onValueChange = { mantenerSesion = it }
+            onValueChange = { marcado = it }
         )
         .padding(vertical = 4.dp),
     verticalAlignment = Alignment.CenterVertically
 ) {
     Checkbox(
-        checked = mantenerSesion,
-        onCheckedChange = null,              // null porque ya lo maneja el Row
+        checked = marcado,
+        onCheckedChange = null,
         colors = CheckboxDefaults.colors(
             checkedColor = MaterialTheme.colorScheme.primary,
             uncheckedColor = MaterialTheme.colorScheme.outline
@@ -163,29 +234,25 @@ Row(
     )
     Spacer(Modifier.width(8.dp))
     Text(
-        text = "Mantener sesión iniciada",
+        text = "",   // ← tu texto, ej. "Mantener sesión iniciada"
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.primary
     )
 }
 ```
 
-## 4. Selector de hora (parece un campo, pero abre un reloj)
+---
 
-```
-╭──────────────────────────────╮
-│ 🕒  07:30                    │  Quitar
-╰──────────────────────────────╯
-```
+## 10. Algo que parece campo pero se toca (abre un reloj, una lista, etc.)
 
 ```kotlin
 Surface(
-    onClick = { mostrarReloj = true },
+    onClick = { },   // ← tu acción, ej. { mostrarReloj = true }
     shape = RoundedCornerShape(12.dp),
     color = MaterialTheme.colorScheme.surfaceContainerLowest,
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     modifier = Modifier
-        .weight(1f)
+        .fillMaxWidth()
         .heightIn(min = 56.dp)
         .sombraSuave(RoundedCornerShape(12.dp), 2.dp)
 ) {
@@ -193,9 +260,17 @@ Surface(
         modifier = Modifier.padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(Icons.Outlined.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.outline)
+        Icon(
+            Icons.Outlined.Schedule,   // ← tu ícono
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.outline
+        )
         Spacer(Modifier.width(12.dp))
-        Text(text = horario.ifEmpty { "Sin hora" }, style = MaterialTheme.typography.bodyLarge)
+        Text(
+            text = "",   // ← tu texto, ej. "Sin hora"
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 ```

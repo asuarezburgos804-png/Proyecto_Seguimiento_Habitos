@@ -1,214 +1,349 @@
-# Filas, columnas y cajas (cómo se acomodan las cosas)
+# Filas, columnas y cajas (para copiar)
 
-| Componente | Qué hace | Dibujo |
-|---|---|---|
-| `Row` | Pone los hijos **uno al lado del otro** | `[A][B][C]` |
-| `Column` | Pone los hijos **uno debajo del otro** | `[A]` / `[B]` / `[C]` |
-| `Box` | Pone los hijos **encima** del otro (capas) | `[A sobre B]` |
-| `Spacer` | Espacio vacío | `[A]   [B]` |
-| `FlowRow` | Fila que salta de línea si no cabe | `[A][B][C]` / `[D][E]` |
-| `LazyColumn` | Lista vertical con scroll (solo dibuja lo visible) | lista larga |
-| `LazyRow` | Lista horizontal con scroll | carrusel |
-
-## Row
-
-Ejemplo real: encabezado del inicio (saludo a la izquierda, chips a la derecha).
+Copia el bloque y pon tus piezas donde dice `// ← tus piezas aquí`. La alineación y los
+espacios ya están puestos.
 
 ```
-Hola, Ana                         (🔥 3) (★ Nv. 2)
-Martes, 27 de octubre
+Column  → una cosa DEBAJO de otra
+Row     → una cosa AL LADO de otra
+Box     → una cosa ENCIMA de otra
 ```
+
+---
+
+## Imports
 
 ```kotlin
-Row(
-    modifier = Modifier.fillMaxWidth(),
-    verticalAlignment = Alignment.Top
-) {
-    Column(modifier = Modifier.weight(1f)) {     // weight(1f) = ocupa todo el espacio que sobra
-        Text("Hola, Ana", style = MaterialTheme.typography.headlineLarge)
-        Spacer(Modifier.height(4.dp))
-        Text(fechaLegibleDeHoy(), style = MaterialTheme.typography.bodyMedium)
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {   // 8 dp entre cada chip
-        ChipEncabezado(/* racha */)
-        ChipEncabezado(/* nivel */)
-    }
-}
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import com.example.proyecto_seguimiento_habitos.componentes.*
 ```
 
-Opciones útiles de `Row`:
+---
 
-```kotlin
-Row(
-    horizontalArrangement = Arrangement.SpaceBetween,   // separa al máximo (izquierda ... derecha)
-    // Arrangement.Center, Arrangement.SpaceAround, Arrangement.spacedBy(8.dp)
-    verticalAlignment = Alignment.CenterVertically      // centra en vertical
-) { /* ... */ }
-```
+## Column (una debajo de otra)
 
-## Column
-
-Ejemplo real: pantalla de login (todo centrado y con scroll).
+**Normal, con margen a los lados de la pantalla:**
 
 ```kotlin
 Column(
     modifier = Modifier
         .fillMaxSize()
-        .padding(padding)                         // espacio que deja el Scaffold
-        .imePadding()                             // sube el contenido cuando sale el teclado
-        .verticalScroll(rememberScrollState())    // permite hacer scroll
-        .padding(horizontal = 24.dp, vertical = 32.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.Center
+        .padding(horizontal = 24.dp)
 ) {
-    Text("Bienvenido de vuelta", style = MaterialTheme.typography.headlineLarge)
-    Spacer(Modifier.height(8.dp))
-    Text("Retoma tus hábitos donde los dejaste ayer")
+    // ← tus piezas aquí
 }
 ```
 
-## Box
-
-Sirve para **centrar** algo o para poner una cosa encima de otra.
-
-Ejemplo real: ícono centrado dentro de un cuadrado.
+**Con el mismo espacio entre todas sus piezas:**
 
 ```kotlin
-Surface(shape = RoundedCornerShape(16.dp), modifier = Modifier.size(56.dp)) {
-    Box(contentAlignment = Alignment.Center) {
-        Icon(Icons.Filled.EnergySavingsLeaf, contentDescription = null)
+Column(
+    modifier = Modifier.fillMaxWidth(),
+    verticalArrangement = Arrangement.spacedBy(12.dp)
+) {
+    // ← tus piezas aquí
+}
+```
+
+**Todo centrado en la pantalla** (de arriba abajo y de lado a lado):
+
+```kotlin
+Column(
+    modifier = Modifier
+        .fillMaxSize()
+        .padding(24.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.Center
+) {
+    // ← tus piezas aquí
+}
+```
+
+**Que se pueda desplazar** (cuando no cabe todo):
+
+```kotlin
+Column(
+    modifier = Modifier
+        .fillMaxSize()
+        .verticalScroll(rememberScrollState())
+        .padding(24.dp)
+) {
+    // ← tus piezas aquí
+}
+```
+
+**Dentro de un `Scaffold`** (no olvides el `padding` que te da):
+
+```kotlin
+Scaffold { padding ->
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .padding(horizontal = 24.dp)
+    ) {
+        // ← tus piezas aquí
     }
 }
 ```
 
-Ejemplo real: línea con una "o" encima (registro).
+---
 
-```
-──────────── o ────────────
-```
+## Row (una al lado de otra)
+
+**Normal, todo centrado de arriba abajo:**
 
 ```kotlin
-Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-    HorizontalDivider(color = MaterialTheme.colorScheme.secondaryContainer)
+Row(verticalAlignment = Alignment.CenterVertically) {
+    // ← tus piezas aquí
+}
+```
+
+**Con espacio entre sus piezas:**
+
+```kotlin
+Row(
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    // ← tus piezas aquí
+}
+```
+
+**Una cosa a cada punta** (izquierda y derecha):
+
+```kotlin
+Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically
+) {
+    Text("")   // ← lo de la izquierda
+    Text("")   // ← lo de la derecha
+}
+```
+
+**Una ocupa todo lo que sobra** (texto largo + algo pequeño al final):
+
+```kotlin
+Row(verticalAlignment = Alignment.CenterVertically) {
     Text(
-        text = "o",
+        text = "",   // ← tu texto
+        modifier = Modifier.weight(1f)
+    )
+    Spacer(Modifier.width(12.dp))
+    // ← lo pequeño del final (un ícono, un botón)
+}
+```
+
+**Todas del mismo ancho:**
+
+```kotlin
+Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Text("", modifier = Modifier.weight(1f))   // ← tu pieza 1
+    Text("", modifier = Modifier.weight(1f))   // ← tu pieza 2
+    Text("", modifier = Modifier.weight(1f))   // ← tu pieza 3
+}
+```
+
+**Repartidas con el mismo espacio alrededor** (como la barra de abajo):
+
+```kotlin
+Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceAround,
+    verticalAlignment = Alignment.CenterVertically
+) {
+    // ← tus piezas aquí
+}
+```
+
+---
+
+## Box (una encima de otra)
+
+**Algo centrado dentro de una caja:**
+
+```kotlin
+Box(
+    modifier = Modifier.size(48.dp),
+    contentAlignment = Alignment.Center
+) {
+    // ← tu pieza
+}
+```
+
+**Cosas pegadas a las esquinas** (sobre una imagen o tarjeta):
+
+```kotlin
+Box(
+    modifier = Modifier
+        .fillMaxWidth()
+        .height(200.dp)
+) {
+    // ← lo del fondo va PRIMERO
+    Text("", modifier = Modifier.align(Alignment.TopStart).padding(12.dp))     // ← arriba izquierda
+    Text("", modifier = Modifier.align(Alignment.TopEnd).padding(12.dp))       // ← arriba derecha
+    Text("", modifier = Modifier.align(Alignment.Center))                     // ← centro
+    Text("", modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp))    // ← abajo derecha
+}
+```
+
+---
+
+## Spacer (espacio vacío)
+
+```kotlin
+Spacer(Modifier.height(16.dp))   // dentro de un Column: espacio hacia abajo
+Spacer(Modifier.width(16.dp))    // dentro de un Row: espacio hacia el lado
+Spacer(Modifier.weight(1f))      // dentro de un Row/Column: empuja lo que sigue al final
+```
+
+---
+
+## Línea separadora
+
+```kotlin
+HorizontalDivider(
+    modifier = Modifier.padding(vertical = 16.dp),
+    color = MaterialTheme.colorScheme.surfaceVariant
+)
+```
+
+**Punto separador** (· entre dos textos):
+
+```kotlin
+Box(
+    Modifier
+        .size(4.dp)
+        .background(MaterialTheme.colorScheme.outlineVariant, CircleShape)
+)
+```
+
+---
+
+## Barra de progreso
+
+**Con la pieza de la app:**
+
+```kotlin
+BarraProgreso(
+    avance = 0.5f,   // ← de 0f a 1f (0.5f = 50 %)
+    colorRiel = MaterialTheme.colorScheme.surfaceVariant,
+    colorAvance = MaterialTheme.colorScheme.primary
+)
+```
+
+**A mano** (por si la quieres más gruesa o de otro color):
+
+```kotlin
+Box(
+    modifier = Modifier
+        .fillMaxWidth()
+        .height(8.dp)
+        .clip(RoundedCornerShape(50))
+        .background(MaterialTheme.colorScheme.surfaceVariant)
+) {
+    Box(
         modifier = Modifier
-            .background(MaterialTheme.colorScheme.surface)   // tapa la línea detrás de la "o"
-            .padding(horizontal = 12.dp)
+            .fillMaxWidth(0.5f)   // ← de 0f a 1f
+            .fillMaxHeight()
+            .clip(RoundedCornerShape(50))
+            .background(MaterialTheme.colorScheme.primary)
     )
 }
 ```
 
-## Spacer
+---
+
+## FlowRow (al lado, y baja de línea si no cabe)
+
+Pon `@OptIn(ExperimentalLayoutApi::class)` encima del `@Composable` de tu pantalla.
 
 ```kotlin
-Spacer(Modifier.height(16.dp))   // espacio vertical (dentro de un Column)
-Spacer(Modifier.width(8.dp))     // espacio horizontal (dentro de un Row)
-```
-
-## FlowRow
-
-Ejemplo real: categorías y días en "Nuevo hábito".
-
-```
-(♡ Salud) (🎓 Estudio) (🏋 Ejercicio)
-(💼 Trabajo) (👤 Personal)
-```
-
-```kotlin
-@OptIn(ExperimentalLayoutApi::class)   // va arriba de la función que lo usa
 FlowRow(
     horizontalArrangement = Arrangement.spacedBy(8.dp),
     verticalArrangement = Arrangement.spacedBy(8.dp)
 ) {
-    Categorias.LISTA.forEach { opcion ->
-        PildoraOpcion(
-            texto = opcion,
-            icono = iconoCategoria(opcion),
-            seleccionada = categoria == opcion,
-            onClick = { categoria = opcion }
-        )
-    }
+    // ← tus píldoras o chips aquí
 }
 ```
 
-## LazyColumn
+---
 
-Ejemplo real: lista de hábitos del inicio.
+## LazyColumn (lista larga que se desplaza)
+
+**Con piezas sueltas:**
 
 ```kotlin
 LazyColumn(
     modifier = Modifier.fillMaxSize(),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
-    contentPadding = PaddingValues(bottom = 24.dp)
+    contentPadding = PaddingValues(horizontal = 24.dp, vertical = 24.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp)
 ) {
-    // Un elemento suelto
     item {
-        TituloSeccion("Pendientes hoy", cantidad = pendientes.size)
+        // ← una pieza (un título, por ejemplo)
     }
-    // Un elemento por cada hábito de la lista
-    items(pendientes, key = { it.id }) { habito ->
-        TarjetaHabito(
-            habito = habito,
-            completado = false,
-            onMarcar = { habitosViewModel.marcar(habito, true) },
-            onAbrirOpciones = { idOpciones = habito.id },
-            modifier = Modifier.animateItem()     // se mueve con animación al cambiar de lista
-        )
+    item {
+        // ← otra pieza
     }
 }
 ```
 
-## LazyRow
+**Con una lista:**
 
-Ejemplo real: carrusel de hábitos en "Progreso".
+```kotlin
+LazyColumn(
+    modifier = Modifier.fillMaxSize(),
+    contentPadding = PaddingValues(horizontal = 24.dp, vertical = 24.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp)
+) {
+    items(listOf<String>()) { elemento ->   // ← tu lista
+        Text(elemento)                      // ← cómo se ve cada uno
+    }
+}
+```
 
+**Dentro de un `Scaffold`:**
+
+```kotlin
+Scaffold { padding ->
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding),
+        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        // ← item { } o items(lista) { }
+    }
+}
 ```
-╭──────────╮ ╭──────────╮ ╭──────
-│ ♡        │ │ 🎓       │ │ 🏋
-│ Meditar  │ │ Leer     │ │ Corr
-│ 🔥 3 días│ │ Sin racha│ │ 🔥 1
-╰──────────╯ ╰──────────╯ ╰──────   ← se desliza a los lados
-```
+
+---
+
+## LazyRow (lista que se desplaza de lado)
 
 ```kotlin
 LazyRow(
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
-    contentPadding = PaddingValues(horizontal = 24.dp, vertical = 4.dp)
+    contentPadding = PaddingValues(horizontal = 24.dp),
+    horizontalArrangement = Arrangement.spacedBy(12.dp)
 ) {
-    items(lista, key = { it.id }) { opcion ->
-        TarjetaSelector(
-            habito = opcion,
-            seleccionada = opcion.id == idActual,
-            onClick = { onElegir(opcion.id) }
-        )
-    }
-}
-```
-
-## Cuadrícula del calendario (Row dentro de Column)
-
-```
-Lun Mar Mié Jue Vie Sáb Dom
-         1   2   3   4   5
- 6   7   8   9  10  11  12
-```
-
-```kotlin
-Column {
-    // Encabezado
-    Row(modifier = Modifier.fillMaxWidth()) {
-        NOMBRES_DIAS.forEach { nombre ->
-            Text(nombre, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-        }
-    }
-    // chunked(7) parte la lista de casillas en semanas de 7
-    casillasDelMes(habito, mes).chunked(7).forEach { semana ->
-        Row(modifier = Modifier.fillMaxWidth()) {
-            semana.forEach { casilla ->
-                CasillaCalendario(casilla = casilla, modifier = Modifier.weight(1f))
-            }
-        }
+    items(listOf<String>()) { elemento ->   // ← tu lista
+        Text(elemento)                      // ← cómo se ve cada uno
     }
 }
 ```

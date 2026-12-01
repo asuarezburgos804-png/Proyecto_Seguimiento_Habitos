@@ -61,6 +61,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.proyecto_seguimiento_habitos.ui.theme.LocalTemaOscuro
 import com.example.proyecto_seguimiento_habitos.ui.theme.TertiaryFixed
 
 // Pantalla principal: hábitos de hoy (pendientes y completados)
@@ -75,6 +76,7 @@ fun DashboardScreen(
     // Hábito con la hoja de opciones abierta / pendiente de confirmar borrado
     var idMenu by rememberSaveable { mutableStateOf<String?>(null) }
     var idBorrar by rememberSaveable { mutableStateOf<String?>(null) }
+    var escribiendoNota by rememberSaveable { mutableStateOf(false) }   // ventana de la nota del día abierta
 
     // Hábitos activos de hoy: pendientes y completados (se recalculan con cada cambio de Firestore)
     val activos = habitosViewModel.activos()
@@ -135,13 +137,15 @@ fun DashboardScreen(
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // En modo oscuro el chip de racha usa un fondo oscuro para que se lea bien
+                    val oscuro = LocalTemaOscuro.current
                     ChipEncabezado(
                         icono = Icons.Filled.LocalFireDepartment,
                         texto = "$mejorRachaTotal",
-                        fondo = TertiaryFixed,
+                        fondo = if (oscuro) MaterialTheme.colorScheme.surfaceContainerHigh else TertiaryFixed,
                         colorIcono = MaterialTheme.colorScheme.tertiaryContainer,
                         colorTexto = MaterialTheme.colorScheme.tertiary,
-                        borde = Color(0xFFF3E0D2)
+                        borde = if (oscuro) null else Color(0xFFF3E0D2)
                     )
                     ChipEncabezado(
                         icono = Icons.Filled.Star,
@@ -153,7 +157,11 @@ fun DashboardScreen(
                 }
             }
             ////////////////////////
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(16.dp))
+
+            ////////////////// Interfaz: frase motivacional del día
+            TarjetaFrase(fraseDelDia())
+            Spacer(Modifier.height(16.dp))
 
             ////////////////// Interfaz: contenido
             when {
@@ -225,6 +233,16 @@ fun DashboardScreen(
                     }
                     ////////////////////////
 
+                    ////////////////// Interfaz: nota del día (diario)
+                    item(key = "nota-dia") {
+                        Spacer(Modifier.height(8.dp))
+                        TarjetaNotaDelDia(
+                            nota = habitosViewModel.notas[fechaDeHoy()],
+                            onEscribir = { escribiendoNota = true }
+                        )
+                    }
+                    ////////////////////////
+
                     ////////////////// Interfaz: aviso de otros días
                     if (otrosDias > 0) {
                         item(key = "otros-dias") {
@@ -275,6 +293,21 @@ fun DashboardScreen(
                 habitosViewModel.eliminar(habitoBorrar)
             },
             onCancelar = { idBorrar = null }
+        )
+    }
+
+    // Escribir la nota del día
+    if (escribiendoNota) {
+        val hoy = fechaDeHoy()
+        DialogoNota(
+            titulo = "Nota de hoy",
+            notaActual = habitosViewModel.notas[hoy] ?: "",
+            onGuardar = { texto ->
+                escribiendoNota = false
+                habitosViewModel.guardarNota(hoy, texto)
+                habitosViewModel.mensaje = if (texto.isBlank()) "Nota borrada." else "Nota guardada en tu diario."
+            },
+            onCancelar = { escribiendoNota = false }
         )
     }
     ////////////////////////
@@ -516,7 +549,7 @@ private fun TarjetaHabito(
         onClick = onAbrirOpciones,
         shape = forma,
         color = if (completado) colores.surfaceContainerLow else colores.surfaceContainerLowest,
-        border = BorderStroke(1.dp, if (completado) colores.surfaceVariant else Color.White.copy(alpha = 0.4f)),
+        border = BorderStroke(1.dp, if (completado) colores.surfaceVariant else colores.surfaceContainerLowest.copy(alpha = 0.4f)),
         modifier = modifier
             .fillMaxWidth()
             .then(sombra)

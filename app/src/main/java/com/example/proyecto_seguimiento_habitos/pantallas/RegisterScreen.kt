@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -66,7 +67,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.proyecto_seguimiento_habitos.ui.theme.Crema
 
 // Pantalla de registro
 @Composable
@@ -134,7 +134,7 @@ fun RegisterScreen(navController: NavController, authViewModel: AuthViewModel) {
                 .fillMaxSize()
                 .background(
                     Brush.radialGradient(
-                        colors = listOf(Crema, MaterialTheme.colorScheme.surface),
+                        colors = listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surface),
                         radius = 1400f
                     )
                 )
@@ -282,7 +282,7 @@ fun RegisterScreen(navController: NavController, authViewModel: AuthViewModel) {
                 placeholder = "987654321",
                 icono = Icons.Outlined.AdUnits,
                 error = telefonoError,
-                keyboardOptions = KeyboardOptions(
+                keyboardOptions = KeyboardOptions(0
                     keyboardType = KeyboardType.Phone,
                     imeAction = ImeAction.Next
                 )
@@ -427,11 +427,6 @@ fun RegisterScreen(navController: NavController, authViewModel: AuthViewModel) {
                     )
                 }
             }
-            BotonPrincipal(
-                texto = "Reestablecer contraseña",
-                onClick = { },
-                cargando = authViewModel.cargando
-            )
             ////////////////////////
         }
     }

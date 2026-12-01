@@ -40,6 +40,16 @@ fun avisar(context: Context, tipo: String, habitoId: String, habitos: List<Habit
         }
     }
 
+    // Frase motivacional del día
+    if (tipo == Recordatorios.FRASE) {
+        Notificaciones.mostrar(
+            context,
+            codigo = Recordatorios.CODIGO_FRASE,
+            titulo = "Tu frase de hoy",
+            texto = fraseDelDia()
+        )
+    }
+
     // Racha en peligro: un aviso por cada hábito con racha que sigue pendiente
     if (tipo == Recordatorios.RACHA) {
         for (habito in habitos) {

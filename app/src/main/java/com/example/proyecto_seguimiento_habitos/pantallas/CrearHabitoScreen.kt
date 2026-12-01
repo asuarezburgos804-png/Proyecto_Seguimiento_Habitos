@@ -165,6 +165,7 @@ fun CrearHabitoScreen(
                     habitosViewModel.mensaje = "Cambios guardados."
                     navController.popBackStack()
                 } else {
+                    //habitosViewModel.mensaje= "\"$nombre\" se creó correctamente."
                     irAInicio(navController)
                 }
             },
@@ -399,6 +400,13 @@ fun CrearHabitoScreen(
             )
             ////////////////////////
             Spacer(Modifier.height(24.dp))
+/*
+            BotonSecundario(
+                texto = "Ir a una nueva Ventana",
+                onClick = {navController.navigate("ejerciciodiseño")}
+            )
+
+ */
         }
     }
     ////////////////////////
